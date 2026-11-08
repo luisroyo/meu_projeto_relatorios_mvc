@@ -56,14 +56,16 @@ class PatrimonialReportService(BaseGenerativeService):
                 "Os dados brutos para o relatório devem ser fornecidos como uma string."
             )
 
-        # Instrução adicional para corrigir o contexto de Associação Master, Office e Botânico
+        # Instrução adicional para corrigir o contexto de Associação Master, Office, Botânico e classificação de condomínios/residenciais
         instrucao_contexto = (
             "\n\nOBSERVAÇÃO IMPORTANTE PARA A IA:\n"
-            "A Associação Master NÃO é um residencial.\n"
-            "O Office também NÃO é um residencial.\n"
-            "O Botânico (ou Parque Botânico) também NÃO é um residencial.\n"
-            "NUNCA utilize o termo 'Residencial Botânico'.\n"
-            "Adeque os termos do relatório (evite 'morador', 'residência', etc) para estes locais."
+            "A Associação Master NÃO é um residencial nem condomínio.\n"
+            "O Office também NÃO é um residencial nem condomínio.\n"
+            "O Botânico (ou Parque Botânico) também NÃO é um residencial nem condomínio.\n"
+            "NUNCA utilize o termo 'Residencial Botânico' ou 'Condomínio Botânico'.\n"
+            "Adeque os termos do relatório (evite 'morador', 'residência', etc) para estes locais.\n"
+            "REGRA ESTRITA DE NOMENCLATURA: São CONDOMÍNIO APENAS: Lá Vie (La Vie), Eco Villa Genebra, Noville e Villeneuve. "
+            "Todos os demais (Arosa, Baden, Basel, Bern, Biel, Davos, Fribourg, Geneve, Glarus, Lauerz, Lenk, Lugano, Luzern, St. Moritz, Vevey, Zermatt e Zurich) são RESIDENCIAIS (NUNCA os chame de Condomínio)."
         )
         dados_com_instrucao = dados_brutos + instrucao_contexto
 
