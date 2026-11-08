@@ -144,7 +144,7 @@ def ai_transform(text: str, mode: str = "formal", tone: Optional[str] = None, ma
     )
     
     resp = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash",
         contents=full_prompt,
         config=config
     )
