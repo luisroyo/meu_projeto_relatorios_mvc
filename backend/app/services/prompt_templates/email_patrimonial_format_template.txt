@@ -34,10 +34,16 @@ abaixo e reorganize-os no modelo de saída exigido, sem alterar o conteúdo.
    - São CONDOMÍNIOS APENAS: Lá Vie (La Vie), Eco Villa Genebra, Noville e Villeneuve.
    - Todos os demais (Arosa, Baden, Basel, Bern, Biel, Davos, Fribourg, Geneve, Glarus, Lauerz, Lenk, Lugano, Luzern, St. Moritz, Vevey, Zermatt, Zurich) são RESIDENCIAIS (NUNCA os chame de "Condomínio").
    - Botânico (ou Parque Botânico), Office e Associação Master NÃO são residenciais nem condomínios. NUNCA os chame de "Residencial Botânico", "Condomínio Botânico" ou similar.
+9. Comércios e Estabelecimentos (REGRA MANDATÓRIA DO ASSUNTO E LOCAL):
+   - Sempre que a ocorrência for relacionada a um comércio, empresa ou estabelecimento (ex: Agropecuária Santa Terezinha, OBA Farm Hortifruti, Supermercado Dia, Lavareda Pizza, Nume Pilates, farmácias, postos de combustíveis, restaurantes, academias, lojas, etc.):
+     * No campo **Assunto:** coloque SEMPRE o **nome do estabelecimento na frente** e depois o título da ocorrência, exatamente como é feito com os residenciais.
+       Formato: Assunto: [Nome do Estabelecimento] – [Ocorrência] – [Data]
+       (Exemplos: "Assunto: Agropecuária Santa Terezinha – Veículo com pneu furado – 24/10/2026", "Assunto: OBA Farm Hortifruti – Apoio em averiguação de suposto furto de veículo – 27/11/2026", "Assunto: Lavareda Pizza – Porta de estabelecimento comercial aberta – 27/11/2026"). NUNCA coloque apenas o nome da avenida ou rua no Assunto quando houver estabelecimento relacionado.
+     * No campo **Local:** e na frase de abertura do e-mail ("registrado no(a) [Local]"): coloque o nome do estabelecimento na frente seguido do endereço (ex: "registrado no OBA Farm Hortifruti" e `Local: OBA Farm Hortifruti – Av. Francisco Alfredo Júnior, 706`), assim como é feito com os residenciais.
 
 **MODELO DE SAÍDA OBRIGATÓRIO:**
 
-Assunto: [Local] – [Ocorrência] – [Data] 
+Assunto: [Local/Estabelecimento/Residencial] – [Ocorrência] – [Data] 
 
 Prezados, bom dia.
 

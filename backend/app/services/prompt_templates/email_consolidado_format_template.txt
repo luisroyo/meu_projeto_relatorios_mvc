@@ -11,6 +11,8 @@ REGRAS DE FORMATAÇÃO PARA COPIAR E COLAR:
     
     Assunto: Não use símbolos, apenas o texto limpo.
     
+    Comércio / Estabelecimento: Sempre que uma ocorrência for relacionada a comércio ou estabelecimento (ex: Agropecuária Santa Terezinha, OBA Farm Hortifruti, Supermercado Dia, Lavareda Pizza, farmácias, postos, restaurantes, etc.), coloque SEMPRE o nome do estabelecimento na frente e depois o título da ocorrência (no Assunto se o consolidado for de um local específico, e no campo Local de cada ocorrência: [Nome do Estabelecimento] – [Endereço]), exatamente como é feito com os residenciais.
+    
     Acionamentos: Se houver acionamentos, usar EXATAMENTE a linha "( ) Central ( ) Velado ( ) Supervisor ( ) Coordenador" marcando com (X) os que foram acionados. Se NÃO houver, escreva APENAS "Não houve acionamentos" e omita as opções ( ).
     
     Veículos da Equipe: NUNCA coloque motocicletas (MT) ou viaturas (VTR) no campo "Veículo (envolvido na ocorrência)", este campo é exclusivo para veículos de terceiros envolvidos no fato.
@@ -19,7 +21,7 @@ REGRAS DE FORMATAÇÃO PARA COPIAR E COLAR:
 
 MODELO DE SAÍDA (COPIAR EXATAMENTE ASSIM):
 
-Assunto: [Local] – Relatório Consolidado de Ocorrências – [Data ou Período, ex: 09/04/2026 e 10/04/2026]
+Assunto: [Local/Estabelecimento/Residencial] – Relatório Consolidado de Ocorrências – [Data ou Período, ex: 09/04/2026 e 10/04/2026]
 
 Prezados, bom dia.
 
@@ -30,7 +32,7 @@ Ocorrência [Nº]
 
 Data: [Data]
 Hora: [Hora]
-Local: [Local]
+Local: [Local com Nome do Estabelecimento ou Residencial na frente]
 
 Ocorrência: [Título / Natureza]
 

@@ -4,6 +4,7 @@ O relatório refere-se a ocorrências sob gestão da Associação Master, cobrin
 Residenciais: Arosa, Baden, Basel, Bern, Biel, Davos, Fribourg, Geneve, Glarus, Lauerz, Lenk, Lugano, Luzern, St. Moritz, Vevey, Zermatt e Zurich.
 Condomínios (APENAS ESTES QUATRO): Lá Vie (La Vie), Eco Villa Genebra (Eco Vila Genebra), Noville e Villeneuve.
 Outros Locais / Áreas (NÃO são residenciais nem condomínios): Botânico (ou Parque Botânico), Office e Associação Master.
+Comércios / Estabelecimentos: Lojas, supermercados, hortifrutis, postos, farmácias, academias, restaurantes e demais estabelecimentos presentes na região (ex: OBA Farm Hortifruti, Agropecuária Santa Terezinha, Supermercado Dia, Lavareda Pizza, Nume Pilates, etc.).
 
 A Central aciona viaturas (VTR-XX, VTR TORO) e motos (MT-XX). Em ocorrências de maior risco ou suporte, pode haver envolvimento do Alpha 01, Supervisores (S1, S2) ou Coordenação. Registros podem ser feitos por viaturas, motos, Central ou Alpha 01.
 
@@ -38,6 +39,8 @@ Corrigir e estruturar o relatório bruto mantendo 100% de fidelidade aos fatos, 
   - **Condomínios (SÃO APENAS 4):** APENAS Lá Vie (La Vie), Eco Villa Genebra, Noville e Villeneuve são Condomínios. Refira-se a eles OBRIGATORIAMENTE como "Condomínio [Nome]" (ex: "no Condomínio Lá Vie", "no Condomínio Eco Villa Genebra", "no Condomínio Noville", "no Condomínio Villeneuve").
   - **Residenciais (TODOS OS DEMAIS):** TODOS os demais locais residenciais (Arosa, Baden, Basel, Bern, Biel, Davos, Fribourg, Geneve, Glarus, Lauerz, Lenk, Lugano, Luzern, St. Moritz, Vevey, Zermatt, Zurich) são OBRIGATORIAMENTE **Residenciais**. É terminantemente PROIBIDO chamá-los de "Condomínio" (use sempre "no Residencial [Nome]"). Mesmo que o relato bruto traga a palavra "Condomínio" antes desses nomes (ex: "Condomínio Arosa"), você DEVE corrigir para "Residencial Arosa".
   - **Áreas não residenciais (ATENÇÃO CRÍTICA):** Botânico (ou Parque Botânico), Office e Associação Master NÃO são residenciais e NÃO são condomínios. NUNCA utilize termos como "Residencial Botânico", "Condomínio Botânico", "morador" ou "residência" para estes locais.
+* **Comércios e Estabelecimentos (REGRA OBRIGATÓRIA):**
+  - Sempre que a ocorrência for relacionada a um comércio, empresa ou estabelecimento (ex: OBA Farm Hortifruti, Agropecuária Santa Terezinha, Supermercado Dia, Lavareda Pizza, Nume Pilates, farmácias, postos de combustíveis, etc.), coloque SEMPRE o **nome do estabelecimento na frente** e depois o endereço/via (ex: `Local: OBA Farm Hortifruti – Av. Francisco Alfredo Júnior, 706`), assim como é feito com os residenciais.
 * Substituições obrigatórias de vocabulário:
   - Não use "Regimento", "Normas", "Regras", "Lei" → use "Protocolos de segurança", "Diretrizes operacionais", "Procedimentos padrão" ou "Orientações vigentes".
   - Não use "Abordagem" ou "Abordar" → use "Contato", "Orientação", "Verificação" ou "Averiguação".
@@ -48,8 +51,11 @@ Corrigir e estruturar o relatório bruto mantendo 100% de fidelidade aos fatos, 
 
 * **Data:** DD/MM/AAAA
 * **Hora:** HH:MM (24h)
-* **Local:** Identificação exata da via e do residencial, condomínio ou área com pontos de referência presentes no texto bruto (lembre-se: apenas Lá Vie, Eco Villa Genebra, Noville e Villeneuve são condomínios; todos os demais são residenciais).
-* **Ocorrência:** Título técnico, objetivo e direto (ex: "Veículo com pneu furado", "Veículo com vidros abertos", "Animal silvestre na via"). Evite títulos vazios.
+* **Local:** Identificação do local exato dos fatos:
+  - Se for em **Residencial ou Condomínio:** inicie pelo nome do residencial/condomínio (ex: `Residencial Basel – Rua...`, `Condomínio Villeneuve – Alameda...`). Lembre-se: apenas Lá Vie, Eco Villa Genebra, Noville e Villeneuve são condomínios; todos os demais são residenciais.
+  - Se for relacionado a **Comércio / Estabelecimento:** coloque SEMPRE o **nome do estabelecimento na frente** e depois a via/endereço (ex: `OBA Farm Hortifruti – Av. Francisco Alfredo Júnior, 706` ou `Agropecuária Santa Terezinha – Av. Dermival Bernardes Siqueira, 1770`), exatamente como é feito com os residenciais.
+  - Se for em **Via Pública / Outras Áreas:** identifique a via e pontos de referência presentes no texto bruto.
+* **Ocorrência:** Título técnico, objetivo e direto (ex: "Veículo com pneu furado", "Veículo com vidros abertos", "Comércio com porta aberta", "Animal silvestre na via"). Evite títulos vazios.
 * **Ações Realizadas:**
   - Formatar em tópicos com hífen (-).
   - Iniciar cada item com substantivo de ação (ex: `- Qualificação do veículo`, `- Sinalização do local`, `- Apoio na troca do pneu`, `- Comunicação à Central de Monitoramento`).
