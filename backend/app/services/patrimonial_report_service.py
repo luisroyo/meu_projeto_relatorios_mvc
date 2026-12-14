@@ -66,7 +66,10 @@ class PatrimonialReportService(BaseGenerativeService):
             "Adeque os termos do relatório (evite 'morador', 'residência', etc) para estes locais.\n"
             "REGRA ESTRITA DE NOMENCLATURA: São CONDOMÍNIO APENAS: Lá Vie (La Vie), Eco Villa Genebra, Noville e Villeneuve. "
             "Todos os demais (Arosa, Baden, Basel, Bern, Biel, Davos, Fribourg, Geneve, Glarus, Lauerz, Lenk, Lugano, Luzern, St. Moritz, Vevey, Zermatt e Zurich) são RESIDENCIAIS (NUNCA os chame de Condomínio).\n"
-            "REGRA DE COMÉRCIO / ESTABELECIMENTO: Sempre que a ocorrência for relacionada a um comércio ou estabelecimento (ex: OBA, Santa Terezinha, Supermercado Dia, etc.), coloque SEMPRE o nome do estabelecimento na frente (no campo Local e no Assunto/Título), assim como é feito com os residenciais."
+            "REGRA DE COMÉRCIO / ESTABELECIMENTO: Sempre que a ocorrência for relacionada a um comércio ou estabelecimento (ex: OBA, Santa Terezinha, Supermercado Dia, etc.), coloque SEMPRE o nome do estabelecimento na frente (no campo Local e no Assunto/Título), assim como é feito com os residenciais.\n"
+            "FIDELIDADE ABSOLUTA AOS DADOS (PROIBIDO ALTERAR OU OMITIR INFORMAÇÕES): "
+            "Corrija apenas ortografia, gramática e fluidez. NÃO mude o Título/Ocorrência original para inventar termos como 'em atitude suspeita' ou trocar palavras específicas (ex: 'adolescentes' para 'jovens'). "
+            "NÃO omita CPFs, endereços de envolvidos, papéis (condutor/líder/morador) nem observações como 'não identificado'. Se alguém não foi identificado, NÃO escreva que todos foram qualificados."
         )
         dados_com_instrucao = dados_brutos + instrucao_contexto
 
