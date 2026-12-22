@@ -210,7 +210,7 @@ def create_app(config_class=DevelopmentConfig):
         # CSRF
         api_blueprints = [
             'api', 'auth_api', 'dashboard_api', 'ocorrencia_api',
-            'ronda_api', 'admin_api', 'analisador_api', 'config_api'
+            'ronda_api', 'parada_api', 'admin_api', 'analisador_api', 'config_api'
         ]
         for blueprint_name in api_blueprints:
             bp = app.blueprints.get(blueprint_name)
@@ -225,6 +225,8 @@ def create_app(config_class=DevelopmentConfig):
         @app.route('/api/ocorrencias/', methods=['OPTIONS'])
         @app.route('/api/rondas', methods=['OPTIONS'])
         @app.route('/api/rondas/', methods=['OPTIONS'])
+        @app.route('/api/paradas', methods=['OPTIONS'])
+        @app.route('/api/paradas/', methods=['OPTIONS'])
         def handle_specific_options():
             response = jsonify({'message': 'OK'})
             response.status_code = 200

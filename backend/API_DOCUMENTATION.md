@@ -774,6 +774,208 @@
 }
 ```
 
+## 🛑 Paradas
+
+### GET `/api/paradas`
+**Listar paradas com paginação e filtros**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Query Parameters:**
+- `page`: Número da página (padrão: `1`, `10` itens por página)
+- `condominio_id`: ID do condomínio
+- `supervisor_id`: ID do supervisor
+- `turno`: Turno da parada (ex: `Diurno`, `Noturno`)
+- `data_inicio`: Data de início (`YYYY-MM-DD`)
+- `data_fim`: Data de fim (`YYYY-MM-DD`)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Paradas listadas com sucesso",
+  "data": {
+    "paradas": [
+      {
+        "id": 1,
+        "condominio": {
+          "id": 1,
+          "nome": "ZERMATT"
+        },
+        "condominio_id": 1,
+        "data_plantao_parada": "2026-12-21",
+        "escala_plantao": "06h às 18h",
+        "turno_parada": "Diurno",
+        "supervisor": {
+          "id": 2,
+          "username": "Luis Royo"
+        },
+        "supervisor_id": 2,
+        "user": "Sistema",
+        "user_id": 1,
+        "data_criacao": "2026-12-21T18:30:00",
+        "total_paradas_no_log": 12,
+        "duracao_minutos": 180,
+        "log_parada_bruto": "Log das paradas...",
+        "primeiro_evento_log_dt": "2026-12-21T07:15:00"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pages": 5,
+      "total": 50,
+      "per_page": 10,
+      "has_next": true,
+      "has_prev": false
+    },
+    "stats": {
+      "total_paradas": 420,
+      "duracao_total": 6300,
+      "duracao_media": 15.0,
+      "supervisor_mais_ativo": "Luis Royo"
+    }
+  }
+}
+```
+
+### GET `/api/paradas/<parada_id>`
+**Obter detalhes de uma parada específica**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Parada obtida com sucesso",
+  "data": {
+    "parada": {
+      "id": 1,
+      "condominio": {
+        "id": 1,
+        "nome": "ZERMATT"
+      },
+      "condominio_id": 1,
+      "data_plantao_parada": "2026-12-21",
+      "escala_plantao": "06h às 18h",
+      "turno_parada": "Diurno",
+      "log_parada_bruto": "Log bruto das paradas...",
+      "relatorio_processado": "Relatório processado das paradas...",
+      "total_paradas_no_log": 12,
+      "duracao_minutos": 180,
+      "supervisor": {
+        "id": 2,
+        "username": "Luis Royo"
+      },
+      "user": {
+        "id": 1,
+        "username": "Sistema"
+      },
+      "data_criacao": "2026-12-21T18:30:00",
+      "primeiro_evento_log_dt": "2026-12-21T07:15:00",
+      "ultimo_evento_log_dt": "2026-12-21T17:45:00"
+    }
+  }
+}
+```
+
+**Response (404):**
+```json
+{
+  "success": false,
+  "error": "Parada não encontrada"
+}
+```
+
+### DELETE `/api/paradas/<parada_id>`
+**Deletar parada (apenas administradores)**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Parada excluída com sucesso!",
+  "data": {
+    "parada_id": 1
+  }
+}
+```
+
+### POST `/api/paradas/upload-process`
+**Upload e processamento em lote de planilha Excel (`.xlsx`) de paradas (upload local ou via Google Drive)**
+
+> **Importante:** Apenas planilhas Excel (`.xlsx`) contendo a aba `Paradas` são suportadas. Cada condomínio encontrado na planilha é salvo como um registro de parada individual (desde que não haja duplicidade de `condominio_id + data_plantao_parada + turno_parada`).
+
+**Headers:** `Authorization: Bearer <token>`  
+**Content-Type:** `multipart/form-data`
+
+**Form Data (Upload local):**
+- `file` (ou `whatsapp_file`): Arquivo Excel `.xlsx`
+
+**Form Data (Importação via Google Drive):**
+- `google_file_id`: ID do arquivo no Google Drive
+- `google_access_token`: Token OAuth de acesso ao Google Drive
+- `google_file_name`: Nome do arquivo (opcional; padrão: `google_drive_file.xlsx`)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Processamento concluído. 3 parada(s) importada(s).",
+  "data": {
+    "total_salvas": 3,
+    "detalhes": [
+      "Parada para ZERMATT salva com ID 101.",
+      "Parada para BASEL salva com ID 102.",
+      "Parada para DAVOS salva com ID 103."
+    ]
+  }
+}
+```
+
+### GET `/api/paradas/dashboard`
+**Obter estatísticas e histórico mensal de paradas para gráficos do dashboard**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Query Parameters:**
+- `year`: Ano de referência (padrão: ano atual)
+- `condominio_id`: ID do condomínio (opcional)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Estatísticas do dashboard de paradas obtidas com sucesso",
+  "data": {
+    "stats": {
+      "total_paradas": 1240,
+      "duracao_total": 18600,
+      "duracao_media": 15.0
+    },
+    "historico": {
+      "meses": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+      "count": [95, 110, 102, 98, 120, 105, 115, 108, 99, 100, 94, 94],
+      "duracao": [1425, 1650, 1530, 1470, 1800, 1575, 1725, 1620, 1485, 1500, 1410, 1410]
+    },
+    "breakdown": {
+      "condominios": [
+        { "name": "ZERMATT", "value": 320 },
+        { "name": "BASEL", "value": 280 }
+      ],
+      "supervisores": [
+        { "name": "Luis Royo", "value": 540 }
+      ]
+    }
+  }
+}
+```
+
+### Endpoint complementar: GET `/api/dashboard/comparativo`
+Retorna também os dados comparativos mensais de **Rondas, Paradas e Ocorrências** (`paradas_data`, `breakdown.paradas_por_condominio`, `breakdown.paradas_por_supervisor` e `metrics`). Aceita os query params `year`, `comparison_mode` (`all`, `single`, `comparison`), `selected_month`, `selected_months`, `condominio_id`, `supervisor_id`, `turno`, `tipo_ocorrencia_id`, `status`, `data_inicio` e `data_fim`.
+
 ## 👨‍💼 Admin
 
 ### GET `/api/admin/users`
@@ -1345,10 +1547,14 @@ Content-Type: application/json
 ```
 
 ### CORS
-O backend está configurado para aceitar requisições de:
-- `http://localhost:3000` (React)
-- `http://localhost:8080` (Vue)
-- `http://127.0.0.1:3000`
+O backend está configurado para aceitar requisições (métodos `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`, com `supports_credentials=True`) das origens configuradas em `backend/app/__init__.py`, incluindo:
+- Origens locais (`http://localhost:5173`, `http://localhost:5174`, `http://localhost:8081`, `http://localhost:3000`, `http://127.0.0.1:5173`, `http://127.0.0.1:5174`)
+- `https://patrimonial-ia.vercel.app`
+- `https://app-rondas-paradas.vercel.app`
+- `https://app-gestao-seguranca.vercel.app` (produção)
+- `https://processador-relatorios-ia.onrender.com`
+- `https://ocorrencias-master-app.onrender.com`
+- `https://mobile-pwa-relatorios.onrender.com`
 
 ### Tratamento de Erros
 Todas as APIs retornam erros no formato:
@@ -1451,6 +1657,25 @@ curl -X POST http://localhost:5000/api/ronda-tempo-real/iniciar \
     "hora_entrada": "18:30:00",
     "observacoes": "Iniciando ronda"
   }'
+```
+
+### Listar Paradas
+```bash
+curl -X GET "http://localhost:5000/api/paradas?page=1&turno=Diurno&data_inicio=2026-12-01&data_fim=2026-12-22" \
+  -H "Authorization: Bearer <seu_token>"
+```
+
+### Importar Planilha de Paradas (`.xlsx`)
+```bash
+curl -X POST http://localhost:5000/api/paradas/upload-process \
+  -H "Authorization: Bearer <seu_token>" \
+  -F "file=@planilha_paradas.xlsx"
+```
+
+### Dashboard de Paradas
+```bash
+curl -X GET "http://localhost:5000/api/paradas/dashboard?year=2026" \
+  -H "Authorization: Bearer <seu_token>"
 ```
 
 ---

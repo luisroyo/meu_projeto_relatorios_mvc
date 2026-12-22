@@ -216,6 +216,37 @@ Upload e processamento de arquivo de ronda.
 **Form Data:**
 - `file`: Arquivo de ronda (.txt, .csv, .xlsx, .pdf)
 
+### Paradas (`/api/paradas`)
+
+#### GET `/api/paradas`
+Listar paradas com paginação (10 por página), estatísticas e filtros.
+**Parâmetros:**
+- `page`: Página (padrão: 1)
+- `condominio_id`: ID do condomínio
+- `supervisor_id`: ID do supervisor
+- `turno`: Turno (`Diurno`, `Noturno`)
+- `data_inicio`: Data de início (`YYYY-MM-DD`)
+- `data_fim`: Data de fim (`YYYY-MM-DD`)
+
+#### GET `/api/paradas/<parada_id>`
+Obter detalhes completos de uma parada específica (incluindo `relatorio_processado` e `ultimo_evento_log_dt`).
+
+#### DELETE `/api/paradas/<parada_id>`
+Deletar parada (apenas administradores).
+
+#### POST `/api/paradas/upload-process`
+Upload e processamento em lote de planilha Excel (`.xlsx`, aba `Paradas`), via upload local ou Google Drive.
+**Form Data (local):**
+- `file` (ou `whatsapp_file`): Arquivo `.xlsx`
+**Form Data (Google Drive):**
+- `google_file_id`, `google_access_token`, `google_file_name` (opcional)
+
+#### GET `/api/paradas/dashboard`
+Obter estatísticas e histórico mensal de paradas para gráficos do dashboard.
+**Parâmetros:**
+- `year`: Ano de referência (padrão: ano atual)
+- `condominio_id`: ID do condomínio (opcional)
+
 ### Administração (`/api/admin`)
 
 #### Gerenciamento de Usuários
