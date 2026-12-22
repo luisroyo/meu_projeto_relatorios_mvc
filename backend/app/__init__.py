@@ -137,6 +137,7 @@ def create_app(config_class=DevelopmentConfig):
         "https://processador-relatorios-ia.onrender.com",
         "https://ocorrencias-master-app.onrender.com",
         "https://patrimonial-ia.vercel.app",
+        "https://app-rondas-paradas.vercel.app",
         "https://mobile-pwa-relatorios.onrender.com"
     ]
     
