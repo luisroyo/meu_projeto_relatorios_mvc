@@ -203,108 +203,238 @@ def obter_ronda(ronda_id):
         return error_response('Erro interno ao obter ronda', status_code=500)
 
 
+@ronda_api_bp.route('/processar', methods=['POST'])
+@jwt_required()
+def processar_log_ronda():
+    """Processar log bruto de ronda sem salvar no banco (pré-visualização)."""
+    try:
+        from datetime import date
+        from app.services.rondaservice import processar_log_de_rondas
+        from app.services.ronda_routes_core.helpers import inferir_turno
+
+        data = request.get_json()
+        if not data:
+            return error_response('Dados não fornecidos', status_code=400)
+
+        log_bruto = data.get('log_bruto') or data.get('log_ronda_bruto') or ''
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_ronda') or ''
+        escala_plantao = data.get('escala_plantao') or ''
+        condominio_id = data.get('condominio_id')
+        nome_condominio = (data.get('nome_condominio_outro') or data.get('condominio_nome') or '').strip()
+
+        if condominio_id and str(condominio_id).isdigit():
+            cond = db.session.get(Condominio, int(condominio_id))
+            if cond:
+                nome_condominio = cond.nome
+
+        if not all([log_bruto.strip(), nome_condominio, data_plantao_raw, escala_plantao]):
+            return error_response(
+                'Campos obrigatórios: condominio_id (ou nome_condominio_outro), data_plantao, escala_plantao e log_bruto.',
+                status_code=400
+            )
+
+        data_plantao_date = date.fromisoformat(str(data_plantao_raw)[:10])
+        relatorio, total, p_evento, u_evento, duracao = processar_log_de_rondas(
+            log_bruto_rondas_str=log_bruto,
+            nome_condominio_str=nome_condominio,
+            data_plantao_manual_str=data_plantao_date.strftime('%d/%m/%Y'),
+            escala_plantao_str=escala_plantao,
+        )
+        turno_ronda = inferir_turno(data_plantao_date, escala_plantao)
+
+        return success_response(
+            data={
+                'relatorio_processado': relatorio,
+                'total_rondas': total,
+                'duracao_minutos': duracao,
+                'turno_ronda': turno_ronda,
+                'primeiro_evento_log_dt': p_evento.isoformat() if p_evento else None,
+                'ultimo_evento_log_dt': u_evento.isoformat() if u_evento else None,
+            },
+            message='Log de rondas processado com sucesso'
+        )
+    except ValueError as ve:
+        return error_response(f'Data inválida: {str(ve)}', status_code=400)
+    except Exception as e:
+        logger.error(f"Erro ao processar log de ronda: {e}", exc_info=True)
+        return error_response('Erro interno ao processar log de ronda', status_code=500)
+
+
 @ronda_api_bp.route('', methods=['POST'])
 @ronda_api_bp.route('/', methods=['POST'])
 @jwt_required()
 def criar_ronda():
-    """Criar nova ronda."""
+    """Criar nova ronda (processa automaticamente se log_bruto/log_ronda_bruto for enviado)."""
     try:
+        from datetime import date
+        from app.services.ronda_routes_core.routes_service import RondaRoutesService
+
         data = request.get_json()
         current_user_id = get_jwt_identity()
-        
+
         if not data:
             return error_response('Dados não fornecidos', status_code=400)
-        
-        # Campos obrigatórios
-        required_fields = ['condominio_id', 'data_plantao_ronda', 'escala_plantao']
+
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_ronda')
+        log_bruto = data.get('log_bruto') if 'log_bruto' in data else data.get('log_ronda_bruto')
+
+        # Se log_bruto foi enviado e não há relatorio_processado pronto, usa o fluxo completo de processamento + salvamento
+        if log_bruto and str(log_bruto).strip() and not data.get('relatorio_processado'):
+            user = User.query.get(current_user_id)
+            if not user:
+                return error_response('Usuário não encontrado', status_code=404)
+
+            payload = {
+                'ronda_id': None,
+                'condominio_id': 'Outro' if data.get('nome_condominio_outro') else str(data.get('condominio_id') or ''),
+                'nome_condominio_outro': data.get('nome_condominio_outro', ''),
+                'data_plantao': str(data_plantao_raw)[:10] if data_plantao_raw else '',
+                'escala_plantao': data.get('escala_plantao', ''),
+                'supervisor_id': str(data.get('supervisor_id') or '0'),
+                'log_bruto': log_bruto,
+            }
+            success, message, status_code, ronda_id = RondaRoutesService.salvar_ronda(payload, user)
+            if not success:
+                return error_response(message, status_code=status_code)
+
+            ronda = Ronda.query.get(ronda_id)
+            return success_response(
+                data={
+                    'ronda_id': ronda_id,
+                    'relatorio_processado': ronda.relatorio_processado if ronda else None,
+                },
+                message=message,
+                status_code=201
+            )
+
+        # Fallback compatível com criação direta sem processamento de log
+        required_fields = ['condominio_id', 'escala_plantao']
         missing_fields = [field for field in required_fields if not data.get(field)]
-        
+        if not data_plantao_raw:
+            missing_fields.append('data_plantao_ronda')
+
         if missing_fields:
             return error_response(f'Campos obrigatórios: {", ".join(missing_fields)}', status_code=400)
-        
-        # Criar nova ronda
+
         nova_ronda = Ronda(
-            condominio_id=data['condominio_id'],
-            data_plantao_ronda=datetime.fromisoformat(data['data_plantao_ronda']),
+            condominio_id=int(data['condominio_id']),
+            data_plantao_ronda=date.fromisoformat(str(data_plantao_raw)[:10]),
             escala_plantao=data['escala_plantao'],
-            log_ronda_bruto=data.get('log_ronda_bruto', ''),
+            log_ronda_bruto=log_bruto or '',
             relatorio_processado=data.get('relatorio_processado', ''),
-            supervisor_id=data.get('supervisor_id'),
+            supervisor_id=int(data['supervisor_id']) if data.get('supervisor_id') else None,
             status=data.get('status', 'Agendada'),
             tipo=data.get('tipo', 'Regular'),
-            user_id=current_user_id
+            user_id=int(current_user_id)
         )
-        
+
         db.session.add(nova_ronda)
         db.session.commit()
-        
+
         logger.info(f"Ronda {nova_ronda.id} criada por usuário {current_user_id}")
-        
+
         return success_response(
             data={'ronda_id': nova_ronda.id},
             message='Ronda criada com sucesso',
             status_code=201
         )
-        
+
     except Exception as e:
         db.session.rollback()
-        logger.error(f"Erro ao criar ronda: {e}")
+        logger.error(f"Erro ao criar ronda: {e}", exc_info=True)
         return error_response('Erro interno ao criar ronda', status_code=500)
 
 
 @ronda_api_bp.route('/<int:ronda_id>', methods=['PUT'])
 @jwt_required()
 def atualizar_ronda(ronda_id):
-    """Atualizar ronda."""
+    """Atualizar ronda (reprocessa automaticamente quando log_bruto/log_ronda_bruto é enviado)."""
     try:
+        from datetime import date
+        from app.services.ronda_routes_core.routes_service import RondaRoutesService
+
         ronda = Ronda.query.get(ronda_id)
-        
+
         if not ronda:
             return error_response('Ronda não encontrada', status_code=404)
-        
+
         data = request.get_json()
         current_user_id = get_jwt_identity()
-        
+
         if not data:
             return error_response('Dados não fornecidos', status_code=400)
-        
+
         # Verificar permissões
         user = User.query.get(current_user_id)
         if not user:
             return error_response('Usuário não encontrado', status_code=404)
-        if not (user.is_admin or ronda.supervisor_id == current_user_id or ronda.user_id == current_user_id):
+        if not (user.is_admin or ronda.supervisor_id == user.id or ronda.user_id == user.id):
             return error_response('Sem permissão para editar esta ronda', status_code=403)
-        
-        # Atualizar campos permitidos
-        if 'condominio_id' in data:
-            ronda.condominio_id = data['condominio_id']
-        if 'data_plantao_ronda' in data:
-            ronda.data_plantao_ronda = datetime.fromisoformat(data['data_plantao_ronda'])
+
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_ronda')
+        log_bruto = data.get('log_bruto') if 'log_bruto' in data else data.get('log_ronda_bruto')
+
+        # Se log_bruto foi enviado (ou pediu reprocessar) sem sobrescrever relatorio_processado manualmente
+        if (log_bruto is not None or data.get('reprocessar')) and 'relatorio_processado' not in data:
+            payload = {
+                'ronda_id': ronda_id,
+                'condominio_id': 'Outro' if data.get('nome_condominio_outro') else str(data.get('condominio_id') or ronda.condominio_id),
+                'nome_condominio_outro': data.get('nome_condominio_outro', ''),
+                'data_plantao': str(data_plantao_raw)[:10] if data_plantao_raw else (ronda.data_plantao_ronda.isoformat() if ronda.data_plantao_ronda else ''),
+                'escala_plantao': data.get('escala_plantao') or ronda.escala_plantao or '',
+                'supervisor_id': str(data['supervisor_id'] if 'supervisor_id' in data and data['supervisor_id'] is not None else (ronda.supervisor_id or '0')),
+                'log_bruto': log_bruto if log_bruto is not None else (ronda.log_ronda_bruto or ''),
+            }
+            success, message, status_code, updated_id = RondaRoutesService.salvar_ronda(payload, user)
+            if not success:
+                return error_response(message, status_code=status_code)
+
+            db.session.refresh(ronda)
+            if 'status' in data:
+                ronda.status = data['status']
+            if 'tipo' in data:
+                ronda.tipo = data['tipo']
+            db.session.commit()
+
+            return success_response(
+                data={
+                    'ronda_id': updated_id,
+                    'relatorio_processado': ronda.relatorio_processado,
+                },
+                message=message
+            )
+
+        # Atualização direta de campos
+        if 'condominio_id' in data and data['condominio_id']:
+            ronda.condominio_id = int(data['condominio_id'])
+        if data_plantao_raw:
+            ronda.data_plantao_ronda = date.fromisoformat(str(data_plantao_raw)[:10])
         if 'escala_plantao' in data:
             ronda.escala_plantao = data['escala_plantao']
-        if 'log_ronda_bruto' in data:
-            ronda.log_ronda_bruto = data['log_ronda_bruto']
+        if log_bruto is not None:
+            ronda.log_ronda_bruto = log_bruto
         if 'relatorio_processado' in data:
             ronda.relatorio_processado = data['relatorio_processado']
         if 'supervisor_id' in data:
-            ronda.supervisor_id = data['supervisor_id']
+            sup_val = data['supervisor_id']
+            ronda.supervisor_id = int(sup_val) if sup_val and str(sup_val) != '0' else None
         if 'status' in data:
             ronda.status = data['status']
         if 'tipo' in data:
             ronda.tipo = data['tipo']
-        
+
         db.session.commit()
-        
+
         logger.info(f"Ronda {ronda_id} atualizada por usuário {current_user_id}")
-        
+
         return success_response(
-            data={'ronda_id': ronda_id},
+            data={'ronda_id': ronda_id, 'relatorio_processado': ronda.relatorio_processado},
             message='Ronda atualizada com sucesso'
         )
-        
+
     except Exception as e:
         db.session.rollback()
-        logger.error(f"Erro ao atualizar ronda {ronda_id}: {e}")
+        logger.error(f"Erro ao atualizar ronda {ronda_id}: {e}", exc_info=True)
         return error_response('Erro interno ao atualizar ronda', status_code=500)
 
 

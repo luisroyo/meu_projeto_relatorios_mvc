@@ -42,8 +42,8 @@ def registrar_ronda():
             ("", "-- Selecione --")
         ] + [(str(c.id), c.nome) for c in condominios_db] + [("Outro", "Outro")]
         form.supervisor_id.choices = [
-            ("0", "-- Nenhum / Automático --")
-        ] + [(str(s.id), s.username) for s in supervisores_db]
+            (0, "-- Nenhum / Automático --")
+        ] + [(s.id, s.username) for s in supervisores_db]
     except Exception as e:
         logger.error(
             f"Erro ao carregar dados para o formulário de ronda: {e}", exc_info=True
@@ -57,6 +57,7 @@ def registrar_ronda():
 
         if not (
             current_user.is_admin
+            or current_user.id == ronda.user_id
             or (ronda.supervisor and current_user.id == ronda.supervisor.id)
         ):
             flash("Você não tem permissão para editar esta ronda.", "danger")
@@ -66,7 +67,7 @@ def registrar_ronda():
         form.nome_condominio.data = str(ronda.condominio_id)
         form.data_plantao.data = ronda.data_plantao_ronda
         form.escala_plantao.data = ronda.escala_plantao
-        form.supervisor_id.data = str(ronda.supervisor_id or "0")
+        form.supervisor_id.data = ronda.supervisor_id or 0
         form.log_bruto_rondas.data = ronda.log_ronda_bruto
         relatorio_processado_final = ronda.relatorio_processado
 
@@ -108,7 +109,13 @@ def salvar_ronda():
     # A função salvar_ronda em RondaRoutesService agora espera um objeto User
     success, message, status_code, ronda_id = RondaRoutesService.salvar_ronda(data, current_user)
     if success:
-        return jsonify({"success": True, "message": message, "ronda_id": ronda_id}), status_code
+        ronda_salva = db.session.get(Ronda, ronda_id) if ronda_id else None
+        return jsonify({
+            "success": True,
+            "message": message,
+            "ronda_id": ronda_id,
+            "relatorio_processado": ronda_salva.relatorio_processado if ronda_salva else None,
+        }), status_code
     else:
         return jsonify({"success": False, "message": message}), status_code
 

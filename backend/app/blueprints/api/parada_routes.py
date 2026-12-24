@@ -166,6 +166,177 @@ def obter_parada(parada_id):
         return error_response('Erro interno ao obter parada', status_code=500)
 
 
+@parada_api_bp.route('/processar', methods=['POST'])
+@jwt_required()
+def processar_log_parada():
+    """Processar log bruto de parada sem salvar no banco (pré-visualização)."""
+    try:
+        from app.services.parada_logic import processar_log_de_paradas
+        from app.services.parada_routes_core.helpers import inferir_turno
+
+        data = request.get_json()
+        if not data:
+            return error_response('Dados não fornecidos', status_code=400)
+
+        log_bruto = data.get('log_bruto') or data.get('log_parada_bruto') or ''
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_parada') or ''
+        escala_plantao = data.get('escala_plantao') or ''
+        condominio_id = data.get('condominio_id')
+        nome_condominio = (data.get('nome_condominio_outro') or data.get('condominio_nome') or '').strip()
+
+        if condominio_id and str(condominio_id).isdigit():
+            cond = db.session.get(Condominio, int(condominio_id))
+            if cond:
+                nome_condominio = cond.nome
+
+        if not all([log_bruto.strip(), nome_condominio, data_plantao_raw, escala_plantao]):
+            return error_response(
+                'Campos obrigatórios: condominio_id (ou nome_condominio_outro), data_plantao, escala_plantao e log_bruto.',
+                status_code=400
+            )
+
+        data_plantao_date = date.fromisoformat(str(data_plantao_raw)[:10])
+        relatorio, total, p_evento, u_evento, duracao = processar_log_de_paradas(
+            log_bruto_paradas_str=log_bruto,
+            nome_condominio_str=nome_condominio,
+            data_plantao_manual_str=data_plantao_date.strftime('%d/%m/%Y'),
+            escala_plantao_str=escala_plantao,
+        )
+        turno_parada = inferir_turno(data_plantao_date, escala_plantao)
+
+        return success_response(
+            data={
+                'relatorio_processado': relatorio,
+                'total_paradas': total,
+                'duracao_minutos': duracao,
+                'turno_parada': turno_parada,
+                'primeiro_evento_log_dt': p_evento.isoformat() if p_evento else None,
+                'ultimo_evento_log_dt': u_evento.isoformat() if u_evento else None,
+            },
+            message='Log de paradas processado com sucesso'
+        )
+    except ValueError as ve:
+        return error_response(f'Data inválida: {str(ve)}', status_code=400)
+    except Exception as e:
+        logger.error(f"Erro ao processar log de parada: {e}", exc_info=True)
+        return error_response('Erro interno ao processar log de parada', status_code=500)
+
+
+@parada_api_bp.route('', methods=['POST'])
+@parada_api_bp.route('/', methods=['POST'])
+@jwt_required()
+def criar_parada():
+    """Criar e processar uma nova parada manualmente."""
+    try:
+        data = request.get_json()
+        if not data:
+            return error_response('Dados não fornecidos', status_code=400)
+
+        current_user_id = get_jwt_identity()
+        user = User.query.get(current_user_id)
+        if not user:
+            return error_response('Usuário não encontrado', status_code=404)
+
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_parada') or ''
+        payload = {
+            'parada_id': None,
+            'condominio_id': 'Outro' if data.get('nome_condominio_outro') else str(data.get('condominio_id') or ''),
+            'nome_condominio_outro': data.get('nome_condominio_outro', ''),
+            'data_plantao': str(data_plantao_raw)[:10] if data_plantao_raw else '',
+            'escala_plantao': data.get('escala_plantao', ''),
+            'supervisor_id': str(data.get('supervisor_id') or '0'),
+            'log_bruto': data.get('log_bruto') or data.get('log_parada_bruto') or '',
+        }
+
+        success, message, status_code, parada_id = ParadaRoutesService.salvar_parada(payload, user)
+        if not success:
+            return error_response(message, status_code=status_code)
+
+        parada = Parada.query.get(parada_id)
+        return success_response(
+            data={
+                'parada_id': parada_id,
+                'relatorio_processado': parada.relatorio_processado if parada else None,
+            },
+            message=message,
+            status_code=201
+        )
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Erro ao criar parada: {e}", exc_info=True)
+        return error_response('Erro interno ao criar parada', status_code=500)
+
+
+@parada_api_bp.route('/<int:parada_id>', methods=['PUT'])
+@jwt_required()
+def atualizar_parada(parada_id):
+    """Atualizar e reprocessar uma parada existente."""
+    try:
+        parada = Parada.query.get(parada_id)
+        if not parada:
+            return error_response('Parada não encontrada', status_code=404)
+
+        current_user_id = get_jwt_identity()
+        user = User.query.get(current_user_id)
+        if not user:
+            return error_response('Usuário não encontrado', status_code=404)
+
+        if not (user.is_admin or parada.user_id == user.id or parada.supervisor_id == user.id):
+            return error_response('Você não tem permissão para editar esta parada.', status_code=403)
+
+        data = request.get_json()
+        if not data:
+            return error_response('Dados não fornecidos', status_code=400)
+
+        data_plantao_raw = data.get('data_plantao') or data.get('data_plantao_parada')
+        log_bruto = data.get('log_bruto') if 'log_bruto' in data else data.get('log_parada_bruto')
+
+        # Se apenas relatorio_processado foi editado manualmente sem alterar o log bruto
+        if 'relatorio_processado' in data and log_bruto is None and not data.get('reprocessar'):
+            if 'condominio_id' in data and data['condominio_id']:
+                parada.condominio_id = int(data['condominio_id'])
+            if data_plantao_raw:
+                parada.data_plantao_parada = date.fromisoformat(str(data_plantao_raw)[:10])
+            if 'escala_plantao' in data and data['escala_plantao']:
+                parada.escala_plantao = data['escala_plantao']
+            if 'supervisor_id' in data:
+                sup_val = data['supervisor_id']
+                parada.supervisor_id = int(sup_val) if sup_val and str(sup_val) != '0' else None
+            parada.relatorio_processado = data['relatorio_processado']
+            db.session.commit()
+            return success_response(
+                data={'parada_id': parada.id, 'relatorio_processado': parada.relatorio_processado},
+                message='Parada atualizada com sucesso!'
+            )
+
+        payload = {
+            'parada_id': parada_id,
+            'condominio_id': 'Outro' if data.get('nome_condominio_outro') else str(data.get('condominio_id') or parada.condominio_id),
+            'nome_condominio_outro': data.get('nome_condominio_outro', ''),
+            'data_plantao': str(data_plantao_raw)[:10] if data_plantao_raw else (parada.data_plantao_parada.isoformat() if parada.data_plantao_parada else ''),
+            'escala_plantao': data.get('escala_plantao') or parada.escala_plantao or '',
+            'supervisor_id': str(data['supervisor_id'] if 'supervisor_id' in data and data['supervisor_id'] is not None else (parada.supervisor_id or '0')),
+            'log_bruto': log_bruto if log_bruto is not None else (parada.log_parada_bruto or ''),
+        }
+
+        success, message, status_code, updated_id = ParadaRoutesService.salvar_parada(payload, user)
+        if not success:
+            return error_response(message, status_code=status_code)
+
+        db.session.refresh(parada)
+        return success_response(
+            data={
+                'parada_id': updated_id,
+                'relatorio_processado': parada.relatorio_processado,
+            },
+            message=message
+        )
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Erro ao atualizar parada {parada_id}: {e}", exc_info=True)
+        return error_response('Erro interno ao atualizar parada', status_code=500)
+
+
 @parada_api_bp.route('/<int:parada_id>', methods=['DELETE'])
 @jwt_required()
 def deletar_parada(parada_id):

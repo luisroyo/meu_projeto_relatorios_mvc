@@ -741,6 +741,37 @@
 }
 ```
 
+### POST `/api/rondas/processar`
+**Processar log bruto de ronda sem salvar (pré-visualização)**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Request Body:**
+```json
+{
+  "condominio_id": 1,
+  "data_plantao": "2026-12-22",
+  "escala_plantao": "18h às 06h",
+  "log_bruto": "[19:50, 22/12/2026] VTR 02: 19:50 inicio de ronda\n[20:06, 22/12/2026] VTR 02: 20:06 termino de ronda"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Log de rondas processado com sucesso",
+  "data": {
+    "relatorio_processado": "Plantão 22/12/2026 (18h às 06h)...",
+    "total_rondas": 1,
+    "duracao_minutos": 16,
+    "turno_ronda": "Noturno Par",
+    "primeiro_evento_log_dt": "2026-12-22T19:50:00",
+    "ultimo_evento_log_dt": "2026-12-22T20:06:00"
+  }
+}
+```
+
 ### POST `/api/rondas/upload-process`
 **Upload e processamento de arquivo de ronda**
 
@@ -884,6 +915,95 @@
 {
   "success": false,
   "error": "Parada não encontrada"
+}
+```
+
+### POST `/api/paradas/processar`
+**Processar log bruto de parada sem salvar (pré-visualização)**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Request Body:**
+```json
+{
+  "condominio_id": 1,
+  "data_plantao": "2026-12-22",
+  "escala_plantao": "18h às 06h",
+  "log_bruto": "[21:53, 22/12/2026] VTR 06: 21:53 inicio de parada\n[22:00, 22/12/2026] VTR 06: 22:00 termino de parada"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Log de paradas processado com sucesso",
+  "data": {
+    "relatorio_processado": "Plantão 22/12/2026 (18h às 06h)...",
+    "total_paradas": 1,
+    "duracao_minutos": 7,
+    "turno_parada": "Noturno Par",
+    "primeiro_evento_log_dt": "2026-12-22T21:53:00",
+    "ultimo_evento_log_dt": "2026-12-22T22:00:00"
+  }
+}
+```
+
+### POST `/api/paradas`
+**Criar e processar uma nova parada manualmente**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Request Body:**
+```json
+{
+  "condominio_id": 1,
+  "data_plantao": "2026-12-22",
+  "escala_plantao": "18h às 06h",
+  "supervisor_id": 7,
+  "log_bruto": "[21:53, 22/12/2026] VTR 06: 21:53 inicio de parada\n[22:00, 22/12/2026] VTR 06: 22:00 termino de parada"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "message": "Parada registrada com sucesso!",
+  "data": {
+    "parada_id": 1,
+    "relatorio_processado": "Plantão 22/12/2026 (18h às 06h)..."
+  }
+}
+```
+
+### PUT `/api/paradas/<parada_id>`
+**Atualizar e reprocessar uma parada existente**
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Request Body:**
+```json
+{
+  "condominio_id": 1,
+  "data_plantao": "2026-12-22",
+  "escala_plantao": "18h às 06h",
+  "supervisor_id": 7,
+  "log_bruto": "[21:53, 22/12/2026] VTR 06: 21:53 inicio de parada\n[22:05, 22/12/2026] VTR 06: 22:05 termino de parada"
+}
+```
+
+> **Obs.:** Quando `log_bruto` (ou `log_parada_bruto`) é enviado, o servidor reprocessa o relatório, totais e duração automaticamente. Também é possível enviar apenas `relatorio_processado` (sem `log_bruto`) para editar o texto processado diretamente.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Parada atualizada com sucesso!",
+  "data": {
+    "parada_id": 1,
+    "relatorio_processado": "Plantão 22/12/2026 (18h às 06h)..."
+  }
 }
 ```
 

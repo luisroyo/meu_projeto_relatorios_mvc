@@ -6,7 +6,7 @@ block head %} {{ super() }}
   <div class="mb-4">
     <h2 class="mb-1"><i class="bi bi-pencil-square me-2"></i>{{ title }}</h2>
     <p class="lead text-muted">
-      Insira os dados e o arquivo para gerar o relatório de parada profissional.
+      Insira os dados e o log manualmente (ou importe uma planilha Excel) para gerar e salvar o relatório de parada profissional.
     </p>
   </div>
 
@@ -35,6 +35,7 @@ block head %} {{ super() }}
             <div class="tab-pane fade show active" id="manual-pane" role="tabpanel" aria-labelledby="manual-tab">
               <form
                 method="POST"
+                action="{{ url_for('parada.registrar_parada', parada_id=parada_data_to_save.parada_id) if parada_data_to_save.parada_id else url_for('parada.registrar_parada') }}"
                 id="processar-parada-form"
                 class="d-flex flex-column h-100"
               >
@@ -100,11 +101,11 @@ block head %} {{ super() }}
                     
                     <div class="form-text">
                       <i class="fas fa-info-circle me-1"></i>
-                      Faça o upload de uma planilha Excel (.xlsx) para carregar os dados.
+                      Opcional: faça o upload de uma planilha Excel (.xlsx) para preencher o log automaticamente, ou insira/edite o log manualmente abaixo.
                     </div>
                   </div>
                   
-                  <div class="mb-3 d-none">
+                  <div class="mb-3">
                     {{ render_field(form.log_bruto_paradas, label_visible=true,
                     label_text="LOG BRUTO DAS PARADAS", rows="10") }}
                   </div>
@@ -698,6 +699,7 @@ block head %} {{ super() }}
               });
           }
 
+          let currentParadaId = {{ parada_data_to_save.parada_id | tojson }};
           const salvarBtn = document.getElementById('salvar-parada-btn');
           if (salvarBtn) {
               salvarBtn.addEventListener('click', async function () {
@@ -727,7 +729,7 @@ block head %} {{ super() }}
                       const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                       const form = document.getElementById('processar-parada-form');
                       const data = {
-                          parada_id: {{ parada_data_to_save.parada_id | tojson }},
+                          parada_id: currentParadaId,
                           log_bruto: form.querySelector('#log_bruto_paradas').value,
                           condominio_id: form.querySelector('#nome_condominio').value,
                           nome_condominio_outro: form.querySelector('#nome_condominio_outro').value,
@@ -749,6 +751,16 @@ block head %} {{ super() }}
 
                       if (!response.ok || !result.success) {
                           throw new Error(result.message || 'Falha ao salvar a parada.');
+                      }
+
+                      if (result.parada_id) {
+                          currentParadaId = result.parada_id;
+                      }
+                      if (result.relatorio_processado) {
+                          const relatorioBox = document.getElementById('relatorio-gerado-box');
+                          if (relatorioBox) {
+                              relatorioBox.textContent = result.relatorio_processado;
+                          }
                       }
 
                       showToast(result.message, 'success');

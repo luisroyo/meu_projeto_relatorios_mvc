@@ -24,10 +24,23 @@ def list_paradas(query, page=1, per_page=10):
 
 def build_parada_query(filters):
     query = Parada.query.options(joinedload(Parada.condominio), joinedload(Parada.supervisor))
-    if filters.get("condominio"):
+    if filters.get("condominio_id"):
+        try:
+            query = query.filter(Parada.condominio_id == int(filters["condominio_id"]))
+        except (ValueError, TypeError):
+            pass
+    elif filters.get("condominio"):
         query = query.join(Parada.condominio).filter(Condominio.nome == filters["condominio"])
-    if filters.get("supervisor"):
-        query = query.filter(Parada.supervisor_id == filters["supervisor"])
+    if filters.get("supervisor_id"):
+        try:
+            query = query.filter(Parada.supervisor_id == int(filters["supervisor_id"]))
+        except (ValueError, TypeError):
+            pass
+    elif filters.get("supervisor"):
+        try:
+            query = query.filter(Parada.supervisor_id == int(filters["supervisor"]))
+        except (ValueError, TypeError):
+            pass
     if filters.get("turno"):
         query = query.filter(Parada.turno_parada == filters["turno"])
     if filters.get("data_inicio"):

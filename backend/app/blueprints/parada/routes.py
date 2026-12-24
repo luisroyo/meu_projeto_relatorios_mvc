@@ -43,8 +43,8 @@ def registrar_parada():
             ("", "-- Selecione --")
         ] + [(str(c.id), c.nome) for c in condominios_db] + [("Outro", "Outro")]
         form.supervisor_id.choices = [
-            ("0", "-- Nenhum / Automático --")
-        ] + [(str(s.id), s.username) for s in supervisores_db]
+            (0, "-- Nenhum / Automático --")
+        ] + [(s.id, s.username) for s in supervisores_db]
     except Exception as e:
         logger.error(
             f"Erro ao carregar dados para o formulário de parada: {e}", exc_info=True
@@ -58,6 +58,7 @@ def registrar_parada():
 
         if not (
             current_user.is_admin
+            or current_user.id == parada.user_id
             or (parada.supervisor and current_user.id == parada.supervisor.id)
         ):
             flash("Você não tem permissão para editar esta parada.", "danger")
@@ -67,7 +68,7 @@ def registrar_parada():
         form.nome_condominio.data = str(parada.condominio_id)
         form.data_plantao.data = parada.data_plantao_parada
         form.escala_plantao.data = parada.escala_plantao
-        form.supervisor_id.data = str(parada.supervisor_id or "0")
+        form.supervisor_id.data = parada.supervisor_id or 0
         form.log_bruto_paradas.data = parada.log_parada_bruto
         relatorio_processado_final = parada.relatorio_processado
 
@@ -108,7 +109,13 @@ def salvar_parada():
         return jsonify({"success": False, "message": "Nenhum dado fornecido."}), 400
 
     success, message, status_code, parada_id = ParadaRoutesService.salvar_parada(data, current_user)
-    return jsonify({"success": success, "message": message, "parada_id": parada_id}), status_code
+    parada_salva = db.session.get(Parada, parada_id) if (success and parada_id) else None
+    return jsonify({
+        "success": success,
+        "message": message,
+        "parada_id": parada_id,
+        "relatorio_processado": parada_salva.relatorio_processado if parada_salva else None,
+    }), status_code
 
 
 @parada_bp.route("/historico", methods=["GET"])

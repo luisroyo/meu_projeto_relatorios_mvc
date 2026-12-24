@@ -186,6 +186,9 @@ Processar arquivo WhatsApp.
 **Form Data:**
 - `file`: Arquivo WhatsApp
 
+#### POST `/api/rondas/processar`
+Processar log bruto de ronda sem salvar (pré-visualização).
+
 #### POST `/api/rondas/upload-process`
 Upload e processamento de arquivo de ronda.
 **Form Data:**
@@ -211,6 +214,9 @@ Processar arquivo WhatsApp para ronda.
 **Form Data:**
 - `file`: Arquivo WhatsApp (.txt, .csv)
 
+#### POST `/api/rondas/processar`
+Processar log bruto de ronda sem salvar (pré-visualização).
+
 #### POST `/api/rondas/upload-process`
 Upload e processamento de arquivo de ronda.
 **Form Data:**
@@ -230,6 +236,15 @@ Listar paradas com paginação (10 por página), estatísticas e filtros.
 
 #### GET `/api/paradas/<parada_id>`
 Obter detalhes completos de uma parada específica (incluindo `relatorio_processado` e `ultimo_evento_log_dt`).
+
+#### POST `/api/paradas/processar`
+Processar log bruto de parada sem salvar no banco (pré-visualização).
+
+#### POST `/api/paradas`
+Criar, processar e salvar uma nova parada manualmente (via `log_bruto`).
+
+#### PUT `/api/paradas/<parada_id>`
+Atualizar e reprocessar uma parada existente (ou editar `relatorio_processado` diretamente).
 
 #### DELETE `/api/paradas/<parada_id>`
 Deletar parada (apenas administradores).
