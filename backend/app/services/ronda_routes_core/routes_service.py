@@ -169,6 +169,7 @@ class RondaRoutesService:
                 ronda.duracao_total_rondas_minutos = duracao
                 update_ronda()
                 mensagem_sucesso = "Ronda atualizada com sucesso!"
+                return True, mensagem_sucesso, 200, ronda.id
             else:
                 from app.models import Ronda # Importa Ronda novamente para garantir que está no escopo
 

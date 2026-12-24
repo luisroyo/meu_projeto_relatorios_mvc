@@ -860,10 +860,19 @@ block head %} {{ super() }}
                           method: 'POST',
                           headers: {
                               'Content-Type': 'application/json',
-                              'X-CSRFToken': csrfToken
+                              'X-CSRFToken': csrfToken,
+                              'X-Requested-With': 'XMLHttpRequest'
                           },
                           body: JSON.stringify(data)
                       });
+
+                      const contentType = response.headers.get('content-type') || '';
+                      if (!contentType.includes('application/json')) {
+                          if (response.redirected || response.url.includes('/login')) {
+                              throw new Error('Sua sessão expirou. Recarregue a página e faça login novamente.');
+                          }
+                          throw new Error(`Resposta inválida do servidor (HTTP ${response.status}). Recarregue a página e tente novamente.`);
+                      }
 
                       const result = await response.json();
 
